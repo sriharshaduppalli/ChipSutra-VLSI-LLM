@@ -1,8 +1,8 @@
 # ChipSutra VLSI LLM (Ollama)
 
-**Version: 1.2.1** — [CHANGELOG.md](./CHANGELOG.md) · [docs/ACCURACY_AND_KNOWLEDGE.md](./docs/ACCURACY_AND_KNOWLEDGE.md)
+**Version: 1.2.2** — [CHANGELOG.md](./CHANGELOG.md) · [docs/ACCURACY_AND_KNOWLEDGE.md](./docs/ACCURACY_AND_KNOWLEDGE.md)
 
-**Version 1.2.1** — see [CHANGELOG.md](./CHANGELOG.md).
+**Version 1.2.2** — see [CHANGELOG.md](./CHANGELOG.md).
 
 Your own local verification-focused language model — no API keys, no credits, no cloud tokens.
 

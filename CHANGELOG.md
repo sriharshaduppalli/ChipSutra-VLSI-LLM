@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.2] — 2026-07-29
+
+- Stronger testbench rules: default Verilator-friendly SV with exact DUT port map; full UVM only when asked.
+- Ban fake UVM APIs and invented ports; lower temperature on 3b for cleaner code-only output.
+- Align Modelfiles with ChipSutra `generation_rules.py` + expanded `uvm_patterns` RAG.
+
 ## [1.2.1] — 2026-07-29
 
 - Added `prompts/covergroup_patterns.txt` for ChipSutra RAG (bins, crosses, protocol coverpoints, closure workflow).
