@@ -1,12 +1,25 @@
 # ChipSutra VLSI LLM (Ollama)
 
-**Version: 1.2.2** — [CHANGELOG.md](./CHANGELOG.md) · [docs/ACCURACY_AND_KNOWLEDGE.md](./docs/ACCURACY_AND_KNOWLEDGE.md)
+**Version: 1.8.1** — [CHANGELOG.md](./CHANGELOG.md) · [docs/ACCURACY_AND_KNOWLEDGE.md](./docs/ACCURACY_AND_KNOWLEDGE.md)
 
-**Version 1.2.2** — see [CHANGELOG.md](./CHANGELOG.md).
+> **This repo is a published mirror, not the source of truth.** The canonical
+> Modelfiles and prompts live in the [ChipSutra](https://github.com/sriharshaduppalli/ChipSutra)
+> repo under `models/chipsutra-vlsi/` and are exported here by
+> `scripts/export_vlsi_llm.py`. Edit there, then export — edits made here will be
+> overwritten.
 
 Your own local verification-focused language model — no API keys, no credits, no cloud tokens.
 
 This repository defines **custom Ollama models** built on open-weight [Qwen2.5-Coder](https://ollama.com/library/qwen2.5-coder) bases. Modelfiles bake in an **inline SYSTEM** prompt (SystemVerilog / UVM / SVA / protocol index). ChipSutra also injects **RAG** from `prompts/vlsi_*.txt` (and `covergroup_patterns.txt`) at generate time.
+
+## What changed in 1.8.1
+
+- **Slim SYSTEM** (~1,050 chars). The old prompt spent its budget indexing protocols; the TB shape is now taught by a baked few-shot instead.
+- **`repeat_penalty` 1.18 → 1.05.** 1.18 measurably punished repeated port names.
+- **`num_ctx` 8192 → 4096.** Generate overrides per request; the larger window only slowed CPU prefill.
+- **`Modelfile.14b`** added.
+
+Known gap: this repo has **no tests and no eval harness**. Accuracy claims here are unbacked until ChipSutra's eval scripts are published.
 
 ## Knowledge architecture
 

@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.8.1] — 2026-12-13
+
+Architecture revision. Developed in the ChipSutra repo (`models/chipsutra-vlsi/`)
+and exported here; this repo is now a **published mirror**, not the source of truth.
+Intermediate versions 1.2.3–1.8.0 were not published here and are not reconstructed.
+
+- **Slim SYSTEM prompt** (~1,050 chars, down from ~2,320). Previous prompt spent its
+  budget on a protocol index; measured work showed the structure belongs in a baked
+  few-shot and the app's scaffold, not in prose.
+- **One layered TB shape**, baked as a two-message few-shot: interface, txn, generator,
+  driver, monitor, scoreboard, env, test, top. Replaces the prose description of shape.
+- **`repeat_penalty` 1.18 → 1.05.** 1.18 measurably punished repeated port names and
+  `@(posedge clk)` — a real defect, not a style preference.
+- **`num_ctx` 8192 → 4096.** Generate overrides per request; the larger window only
+  slowed CPU prefill. Other modules still request a bigger window.
+- **`Modelfile.14b`** added.
+- **Honesty:** a checker derived from RTL cannot catch a spec bug. The app now labels
+  checker provenance instead of claiming a flat "golden".
+- Removed the prompt-level `"no 'Certainly!'"` workaround. The real cause was a stop
+  sequence that killed the 3B at token 2; fixed in the app, not in the prompt.
+
+Known gap: this repo still has no tests and no eval harness. Accuracy claims are
+unbacked until the ChipSutra eval scripts are published.
+
 ## [1.2.2] — 2026-07-29
 
 - Stronger testbench rules: default Verilator-friendly SV with exact DUT port map; full UVM only when asked.
