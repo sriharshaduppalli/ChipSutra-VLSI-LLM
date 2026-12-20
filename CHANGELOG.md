@@ -1,5 +1,20 @@
 # Changelog
 
+## [Unreleased]
+
+- **One settings file.** `toolchain.env` (generated from ChipSutra's `toolchain.json`) holds
+  the model name, default tag, Ollama URL, download URL, winget ID and CI Python version. All
+  scripts load it through `scripts/common.sh` / `scripts/common.ps1`; an environment variable
+  with the same name overrides any value.
+- **Tags come from the Modelfiles.** `create-all` and `setup.ps1 -Tag` accept any
+  `modelfiles/Modelfile.<tag>`, and each base model is read from its `FROM` line. `create-all`
+  and `-Tag all` now also build **14b**, which the old hardcoded lists skipped.
+- **Tests and CI.** `tests/test_repo.py` checks the settings, Modelfile headers, the README
+  model table, that scripts carry no hardcoded tags, URLs or installer IDs, and runs the build
+  scripts against a stub `ollama`. CI runs them with ChipSutra's shared Python workflow.
+- Removed the stale copy of `scripts/export_vlsi_llm.py`; the exporter lives in ChipSutra.
+- Modelfile comments no longer assume ChipSutra's folder layout.
+
 ## [1.8.1] — 2026-12-13
 
 Architecture revision. Developed in the ChipSutra repo (`models/chipsutra-vlsi/`)

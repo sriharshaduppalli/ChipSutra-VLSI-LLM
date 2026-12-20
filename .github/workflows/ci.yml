@@ -1,0 +1,36 @@
+# Repo consistency and build-script tests, via ChipSutra's shared Python CI
+# (secret scan, byte-compile, pytest). The Python version comes from toolchain.env.
+
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      python: ${{ steps.env.outputs.python }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read toolchain.env
+        id: env
+        run: echo "python=$(sed -n 's/^CHIPSUTRA_PYTHON_VERSION=//p' toolchain.env)" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: config
+    uses: sriharshaduppalli/ChipSutra/.github/workflows/reusable-python-ci.yml@main
+    with:
+      python-version: ${{ needs.config.outputs.python }}
+      pytest-args: "tests -q"
