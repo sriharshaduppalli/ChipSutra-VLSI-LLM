@@ -14,6 +14,9 @@
   scripts against a stub `ollama`. CI runs them with ChipSutra's shared Python workflow.
 - Removed the stale copy of `scripts/export_vlsi_llm.py`; the exporter lives in ChipSutra.
 - Modelfile comments no longer assume ChipSutra's folder layout.
+- Removed `prompts/vlsi_system.txt`: a v1.2-era prompt nothing loaded and that no longer matched
+  the Modelfile `SYSTEM`. The README documents `scripts/verify.ps1` for Windows.
+- `docs/COMPETITIVE.md` drops its stale v1.3/v1.4 "active improvements" sections.
 - **Repo hygiene.** `SECURITY.md` was GitHub's unedited template with made-up versions; it now has
   a real policy and contact. Added `CONTRIBUTING.md` (what belongs here versus ChipSutra),
   `CODE_OF_CONDUCT.md`, `CODEOWNERS`, PR and issue templates, and release-note categories.

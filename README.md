@@ -31,7 +31,7 @@ The Ollama SYSTEM is inline in `modelfiles/Modelfile.*`. ChipSutra retrieves add
 - `prompts/vlsi_verification_glossary.txt`
 - `prompts/covergroup_patterns.txt`
 
-`prompts/vlsi_system.txt` is a human-readable reference; Ollama does not auto-include it.
+The `SYSTEM` block in each Modelfile is the only system prompt; read it there.
 
 ## Models
 
@@ -72,6 +72,7 @@ Clone this repo only if you want to rebuild tags manually or use ChipSutra-VLSI 
 git clone https://github.com/sriharshaduppalli/ChipSutra-VLSI-LLM.git
 cd ChipSutra-VLSI-LLM
 .\setup.ps1 -InstallDependencies -Tag 3b
+.\scripts\verify.ps1             # smoke test the default tag
 ```
 
 The default tag (`CHIPSUTRA_VLSI_DEFAULT_TAG` in `toolchain.env`, currently `3b`) matches ChipSutra Docker. Use `-Tag 7b` for one size or `-Tag all` for every Modelfile.
@@ -142,7 +143,7 @@ Works with Open WebUI, Continue, LangChain, Cursor local models, etc.
 
 ```
 modelfiles/          Modelfile.<tag>: one per model size (1.5b, 3b, 7b, 14b)
-prompts/             SYSTEM reference + RAG knowledge corpus
+prompts/             RAG knowledge corpus (the SYSTEM prompt lives in the Modelfiles)
 scripts/             common.sh/.ps1 (shared settings), create-all, verify, setup-windows
 tests/               Repo consistency and script tests (CI)
 docs/                Accuracy roadmap + optional LoRA path
@@ -156,7 +157,7 @@ LICENSE              MIT
 
 1. Edit the Modelfiles, prompts or `toolchain.json` in ChipSutra (`models/chipsutra-vlsi/`), and bump `VERSION` there.
 2. Export from ChipSutra: `python scripts/export_vlsi_llm.py --repo ../ChipSutra-VLSI-LLM`.
-3. Keep `prompts/vlsi_system.txt` aligned with the 3B reference and update `CHANGELOG.md` here.
+3. Update `CHANGELOG.md` here.
 4. Re-run `scripts/create-all.sh` / `.ps1`.
 5. ChipSutra's weekly drift check fails if this repo falls behind.
 
