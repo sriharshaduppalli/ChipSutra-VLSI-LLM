@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.9.0] — 2026-12-20
+
+- **Race-free IEEE 1800 clocking in Modelfiles (`1.5b`, `3b`, `7b`, `14b`).** Stimulus in the baked
+  layered Pure SV few-shot now drives on `@(negedge vif.clk)` with post-reset settle and samples on
+  `@(posedge vif.clk); #1;`, eliminating Active-region races when concurrent SVA `bind` modules are
+  attached under Verilator `--assert` or commercial simulators. Added `` `ifndef VERILATOR ``
+  functional `covergroup` coverage to the baked reference.
+- **Formal SVA & Sign-Off Analyst rules.** Upgraded `SYSTEM` across all 4 tiers with ANSI
+  comma-separated SVA port rules, direction-aware `` `ifdef FORMAL assume property `` vs clocked
+  `assert property` (`disable iff`), `cover property`, `bind`, anti-tautology rules, and structured
+  root-cause debug & DV sign-off analysis (`Failing Gate/Signal -> Trace -> RTL vs TB Verdict -> Minimal Fix -> Sign-Off Impact`).
+- **New RAG corpus (`prompts/vlsi_formal_and_signoff.txt`).** Protocol formal invariants (AXI4-Lite,
+  AXI-Stream, APB, FIFO, Counter, CDC) and verification sign-off review playbook exported from ChipSutra.
+
 ## [Unreleased]
 
 - **One settings file.** `toolchain.env` (generated from ChipSutra's `toolchain.json`) holds
