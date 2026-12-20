@@ -14,6 +14,12 @@
   scripts against a stub `ollama`. CI runs them with ChipSutra's shared Python workflow.
 - Removed the stale copy of `scripts/export_vlsi_llm.py`; the exporter lives in ChipSutra.
 - Modelfile comments no longer assume ChipSutra's folder layout.
+- **Repo hygiene.** `SECURITY.md` was GitHub's unedited template with made-up versions; it now has
+  a real policy and contact. Added `CONTRIBUTING.md` (what belongs here versus ChipSutra),
+  `CODE_OF_CONDUCT.md`, `CODEOWNERS`, PR and issue templates, and release-note categories.
+  `docs/ACCURACY_AND_KNOWLEDGE.md` and `docs/FINE_TUNING.md` no longer describe the old
+  mirror-to-ChipSutra sync or v1.2 parameters (`num_ctx` 8k, a per-size prompt index).
+  Tests now check that Markdown links resolve and the governance files exist.
 
 ## [1.8.1] — 2026-12-13
 

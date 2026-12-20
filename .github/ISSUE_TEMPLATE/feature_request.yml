@@ -1,0 +1,17 @@
+name: Feature request
+description: A new model size, script option or doc
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: For a new model size, name the base model and the RAM you expect it to need.
+    validations:
+      required: true

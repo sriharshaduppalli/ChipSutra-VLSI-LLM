@@ -1,0 +1,7 @@
+# Review ownership. Exported files are owned upstream but still reviewed here.
+*                       @sriharshaduppalli
+/.github/               @sriharshaduppalli
+/SECURITY.md            @sriharshaduppalli
+/modelfiles/            @sriharshaduppalli
+/toolchain.env          @sriharshaduppalli
+/scripts/               @sriharshaduppalli

@@ -5,8 +5,9 @@
 > **This repo is a published mirror, not the source of truth.** The canonical
 > Modelfiles and prompts live in the [ChipSutra](https://github.com/sriharshaduppalli/ChipSutra)
 > repo under `models/chipsutra-vlsi/` and are exported here by
-> `scripts/export_vlsi_llm.py`. Edit there, then export — edits made here will be
-> overwritten.
+> `scripts/export_vlsi_llm.py` (that script lives in ChipSutra, not here). Edit there, then
+> export; hand edits to `modelfiles/`, `toolchain.env`, `VERSION` and the four RAG files in
+> `prompts/` are overwritten. See [CONTRIBUTING.md](./CONTRIBUTING.md) and [SECURITY.md](./SECURITY.md).
 
 Your own local verification-focused language model — no API keys, no credits, no cloud tokens.
 

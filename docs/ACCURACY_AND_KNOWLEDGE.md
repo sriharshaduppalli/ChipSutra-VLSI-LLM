@@ -10,16 +10,16 @@ Improving “accuracy” means improving **those layers** — not expecting the 
 
 ---
 
-## What works today (v1.2 Modelfile + ChipSutra RAG)
+## What works today (Modelfile + ChipSutra RAG)
 
 | Layer | What we did |
 |-------|-------------|
-| **Prompt** | Expanded Modelfile SYSTEM (AMBA, fabrics, PCIe/Eth/DDR, serial, auto, DFT, CDC, chiplet, RISC-V) |
+| **Prompt** | A slim SYSTEM prompt plus one baked layered-testbench example. Protocol coverage comes from the RAG files, not the prompt |
 | **Knowledge files** | `vlsi_protocols_compact.txt`, `vlsi_soc_dft_power.txt`, `vlsi_verification_glossary.txt` + ChipSutra UVM/SVA/debug |
 | **Context** | ChipSutra module prompts + RTL port parse + optional tool_log |
-| **Params** | Lower temperature on 7b, `num_ctx` 8k on 3b/7b |
+| **Params** | Low temperature (0.08 to 0.15 by size), `repeat_penalty` 1.05, `num_ctx` 4096 (8192 on 14b). ChipSutra overrides the window per request |
 
-**Honesty:** Weights cannot memorize every VLSI standard. v1.2 maximizes **coverage via Modelfile index + RAG**. Always prefer user RTL/spec; never invent timing.
+**Honesty:** Weights cannot memorize every VLSI standard, so coverage comes from the RAG files in `prompts/`. Always prefer user RTL/spec; never invent timing.
 
 ---
 
@@ -31,7 +31,7 @@ A **knowledge graph** (protocols ↔ signals ↔ properties ↔ coverage points)
 
 - Store **curated** markdown/JSON: AXI rules, CAN frame diagram, UVM patterns, debug playbooks.
 - On **Generate**, ChipSutra retrieves chunks from `backend/knowledge/` (keyword RAG in `rag.py`) and prepends to the system prompt.
-- **Shipped** in ChipSutra main — extend `backend/knowledge/*.txt` and sync protocols via `scripts/sync-vlsi-llm.sh`.
+- **Shipped** in ChipSutra main. Extend `backend/knowledge/*.txt` there; the four RAG files in `prompts/` here are exported from it.
 - **Shipped extras:** `uvm_patterns.txt`, `sva_patterns.txt`, `sim_debug_playbook.txt`, `covergroup_patterns.txt`.
 - **Next:** embeddings / vector index for larger libraries; optional graph edges between protocol entities.
 
@@ -71,10 +71,14 @@ License: only **redistributable** text in public repos; keep proprietary custome
 
 ## Versioning & sync with ChipSutra
 
-1. Bump **`VERSION`** in this repo when prompts/Modelfiles change.
-2. Tag release `v1.2.0` on GitHub (match `VERSION`).
-3. Run ChipSutra **`scripts/sync-vlsi-llm.sh`** or Actions **Sync ChipSutra-VLSI modelfiles**.
-4. Rebuild Ollama tags: `scripts/create-all.sh` or Docker `ollama-bootstrap.sh` (recreates when VERSION changes).
+ChipSutra is canonical; this repo is exported from it. See [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+1. Change the Modelfiles or prompts in ChipSutra (`models/chipsutra-vlsi/`) and bump its **`VERSION`**.
+2. Export: `python scripts/export_vlsi_llm.py --repo ../ChipSutra-VLSI-LLM`, then review, commit and merge here.
+3. Tag `v<VERSION>` on GitHub (it must match `VERSION`).
+4. Rebuild Ollama tags: `scripts/create-all.sh` (or `.ps1`), or Docker `ollama-bootstrap.sh`, which recreates tags when `VERSION` changes.
+
+ChipSutra's weekly **Check ChipSutra-VLSI mirror** workflow fails if this repo drifts from the export.
 
 ---
 
