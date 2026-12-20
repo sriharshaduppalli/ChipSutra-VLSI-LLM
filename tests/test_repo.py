@@ -159,3 +159,49 @@ def test_powershell_create_all_builds_every_modelfile(tmp_path):
     for tag, base in _tags().items():
         assert f"pull {base}" in calls
         assert f"create {name}:{tag} -f {MODELFILES / f'Modelfile.{tag}'}" in calls
+
+
+# ---------------- docs and community files ----------------
+def _markdown() -> list:
+    out = subprocess.run(["git", "ls-files", "*.md"], cwd=ROOT, capture_output=True, text=True, check=True)
+    return [ROOT / line for line in out.stdout.splitlines()]
+
+
+def test_relative_markdown_links_resolve():
+    link = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+    broken = []
+    for md in _markdown():
+        for target in link.findall(md.read_text(encoding="utf-8")):
+            if re.match(r"^(?:[a-z]+:|#)", target):
+                continue
+            path = target.split("#", 1)[0]
+            if path and not (md.parent / path).resolve().exists():
+                broken.append(f"{md.relative_to(ROOT).as_posix()} -> {target}")
+    assert not broken, broken
+
+
+def test_docs_do_not_describe_the_old_sync_direction():
+    """The mirror is exported from ChipSutra; the old mirror-to-ChipSutra sync script is gone."""
+    stale = [md.name for md in _markdown() if "sync-vlsi-llm" in md.read_text(encoding="utf-8")
+             and md.name != "CHANGELOG.md"]
+    assert not stale, f"{stale} still tell readers to run the retired sync script"
+
+
+def test_security_policy_is_not_the_github_template():
+    text = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
+    assert "Use this section to tell" not in text and "5.1.x" not in text
+    assert "verification@chipsutra.ai" in text
+
+
+@pytest.mark.parametrize("rel", [
+    "SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "LICENSE", "CHANGELOG.md",
+    ".github/CODEOWNERS", ".github/pull_request_template.md", ".github/ISSUE_TEMPLATE/config.yml",
+    ".github/ISSUE_TEMPLATE/bug_report.yml", ".github/dependabot.yml",
+    ".github/workflows/ci.yml", ".github/workflows/codeql.yml",
+])
+def test_community_and_governance_files_exist(rel):
+    assert (ROOT / rel).is_file()
+
+
+def test_changelog_mentions_the_current_version():
+    assert f"[{VERSION}]" in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/sriharshaduppalli/ChipSutra-VLSI-LLM/security/advisories/new
+    about: Please report vulnerabilities privately, not as a public issue.
+  - name: Problem with the ChipSutra app (not the model files)
+    url: https://github.com/sriharshaduppalli/ChipSutra/issues/new/choose
+    about: Generation, simulation, UI and deployment issues belong in the ChipSutra repository.

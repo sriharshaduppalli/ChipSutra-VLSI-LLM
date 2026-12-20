@@ -20,9 +20,8 @@ For a **custom weight delta** (LoRA), run entirely on your GPU:
 ## Path B — Keep prompt-only (current repo)
 
 1. Edit **`modelfiles/Modelfile.*`** inline `SYSTEM` (and keep `prompts/vlsi_system.txt` as the human reference).
-2. Expand RAG knowledge in `prompts/vlsi_*.txt` for ChipSutra sync.
-3. Bump **`VERSION`**, update **`CHANGELOG.md`**, run `scripts/create-all.sh` (or `.ps1`).
-4. Sync into ChipSutra: `scripts/sync-vlsi-llm.sh` / GitHub Action.
+2. Expand the RAG knowledge in ChipSutra's `backend/knowledge/`; the exported copies land in `prompts/`.
+3. Make these edits in ChipSutra (`models/chipsutra-vlsi/`), because this repo is exported from it. Bump its **`VERSION`**, export here, update **`CHANGELOG.md`**, and run `scripts/create-all.sh` (or `.ps1`).
 
 No GPU required for Path B.
 

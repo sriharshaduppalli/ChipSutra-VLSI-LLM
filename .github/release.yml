@@ -1,0 +1,10 @@
+changelog:
+  categories:
+    - title: Models and prompts
+      labels: [models]
+    - title: Scripts and tooling
+      labels: [scripts]
+    - title: Documentation
+      labels: [docs]
+    - title: Other changes
+      labels: ["*"]

@@ -1,21 +1,31 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Only the latest release (the version in [`VERSION`](./VERSION)) and the `master` branch receive fixes.
+This repository holds Ollama Modelfiles, prompts and helper scripts; it contains no server and no
+credentials. The ChipSutra application has its own
+[security policy](https://github.com/sriharshaduppalli/ChipSutra/security/policy).
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Reporting a vulnerability
 
-## Reporting a Vulnerability
+Please **do not** open a public issue for an exploitable problem.
 
-Use this section to tell people how to report a vulnerability.
+- Use GitHub's private reporting: **Security > Report a vulnerability** on this repository, or
+- email **verification@chipsutra.ai**.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Include what you found, how to reproduce it, and which file or script is affected. We aim to
+acknowledge a report within **5 business days**.
+
+## What counts as a vulnerability here
+
+- A script that runs unexpected commands, downloads from an unexpected place, or writes outside the repo.
+- A committed secret, token or personal path.
+- A prompt or Modelfile change that makes a model leak data it was given.
+
+Model quality problems (wrong SystemVerilog, weak answers) are normal bugs: open a regular issue.
+
+## Do not post
+
+Proprietary RTL, customer data, or logs that contain credentials. A minimal module that reproduces
+the problem is enough.
