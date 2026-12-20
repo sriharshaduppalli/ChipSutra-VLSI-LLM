@@ -19,7 +19,7 @@ This repository defines **custom Ollama models** built on open-weight [Qwen2.5-C
 - **`num_ctx` 8192 → 4096.** Generate overrides per request; the larger window only slowed CPU prefill.
 - **`Modelfile.14b`** added.
 
-Known gap: this repo has **no tests and no eval harness**. Accuracy claims here are unbacked until ChipSutra's eval scripts are published.
+Known gap: this repo has **no eval harness**. Its tests (`tests/`, run in CI) check repo consistency and the build scripts, not model accuracy. Accuracy claims here are unbacked until ChipSutra's eval scripts are published.
 
 ## Knowledge architecture
 
@@ -39,6 +39,9 @@ The Ollama SYSTEM is inline in `modelfiles/Modelfile.*`. ChipSutra retrieves add
 | `chipsutra-vlsi:1.5b` | `qwen2.5-coder:1.5b` | 4 GB | Laptops, quick drafts |
 | `chipsutra-vlsi:3b` | `qwen2.5-coder:3b` | 6 GB | **Default** — balance of speed and quality |
 | `chipsutra-vlsi:7b` | `qwen2.5-coder:7b` | 10 GB | Workstations, richer UVM/SVA |
+| `chipsutra-vlsi:14b` | `qwen2.5-coder:14b` | 16 GB | Large workstations, best quality, slowest |
+
+The tag list is the set of `modelfiles/Modelfile.<tag>` files; each tag's base is that file's `FROM` line. The scripts discover both, so a new Modelfile needs no script change.
 
 All weights stay on your machine via [Ollama](https://ollama.com/). You only download open models from Ollama’s library once per base tag.
 
@@ -70,7 +73,7 @@ cd ChipSutra-VLSI-LLM
 .\setup.ps1 -InstallDependencies -Tag 3b
 ```
 
-Default tag `3b` matches ChipSutra Docker. Use `-Tag all` for 1.5b/3b/7b.
+The default tag (`CHIPSUTRA_VLSI_DEFAULT_TAG` in `toolchain.env`, currently `3b`) matches ChipSutra Docker. Use `-Tag 7b` for one size or `-Tag all` for every Modelfile.
 
 ### Linux / macOS
 
@@ -78,8 +81,19 @@ Default tag `3b` matches ChipSutra Docker. Use `-Tag all` for 1.5b/3b/7b.
 git clone https://github.com/sriharshaduppalli/ChipSutra-VLSI-LLM.git
 cd ChipSutra-VLSI-LLM
 chmod +x scripts/*.sh
-./scripts/create-all.sh
+./scripts/create-all.sh          # every Modelfile; or: ./scripts/create-all.sh 3b 7b
+./scripts/verify.sh              # smoke test the default tag
 ```
+
+### Configuration
+
+`toolchain.env` holds every setting the scripts use: model name, default tag, Ollama URL,
+Ollama download URL and winget ID, and the CI Python version. It is generated from ChipSutra's
+`toolchain.json`, so do not edit it here. To change a value for one run, set an environment
+variable with the same name, for example `OLLAMA_URL=http://gpu-box:11434 ./scripts/verify.sh` or
+`$env:CHIPSUTRA_VLSI_DEFAULT_TAG='7b'; .\setup.ps1`. Two more overrides: `CHIPSUTRA_VLSI_MODELFILES`
+points the scripts at another Modelfile folder, and `OLLAMA_WINDOWS_DIR` names a non-default Ollama
+install folder on Windows.
 
 ### Manual (any OS)
 
@@ -98,7 +112,7 @@ OLLAMA_URL=http://localhost:11434
 OLLAMA_MODEL=chipsutra-vlsi:3b
 ```
 
-Docker Compose in [ChipSutra](https://github.com/sriharshaduppalli/ChipSutra) builds `chipsutra-vlsi:3b` automatically on first `docker compose up` (see `models/chipsutra-vlsi/` — synced from this repo).
+Docker Compose in [ChipSutra](https://github.com/sriharshaduppalli/ChipSutra) builds `chipsutra-vlsi:3b` automatically on first `docker compose up` (see `models/chipsutra-vlsi/`, which is exported to this repo).
 
 ## Use elsewhere
 
@@ -126,10 +140,12 @@ Works with Open WebUI, Continue, LangChain, Cursor local models, etc.
 ## Repository layout
 
 ```
-modelfiles/          Modelfile.1.5b, .3b, .7b
+modelfiles/          Modelfile.<tag>: one per model size (1.5b, 3b, 7b, 14b)
 prompts/             SYSTEM reference + RAG knowledge corpus
-scripts/             create-all.sh/.ps1, verify.sh/.ps1
+scripts/             common.sh/.ps1 (shared settings), create-all, verify, setup-windows
+tests/               Repo consistency and script tests (CI)
 docs/                Accuracy roadmap + optional LoRA path
+toolchain.env        Generated settings; env vars of the same name override
 CHANGELOG.md         Release notes
 VERSION              Semver synced into ChipSutra
 LICENSE              MIT
@@ -137,11 +153,11 @@ LICENSE              MIT
 
 ## Updating the model
 
-1. Edit the inline SYSTEM in `modelfiles/Modelfile.*` and/or `prompts/vlsi_*.txt`.
-2. Keep `prompts/vlsi_system.txt` aligned with the 3B reference.
-3. Bump `VERSION` and update `CHANGELOG.md`.
+1. Edit the Modelfiles, prompts or `toolchain.json` in ChipSutra (`models/chipsutra-vlsi/`), and bump `VERSION` there.
+2. Export from ChipSutra: `python scripts/export_vlsi_llm.py --repo ../ChipSutra-VLSI-LLM`.
+3. Keep `prompts/vlsi_system.txt` aligned with the 3B reference and update `CHANGELOG.md` here.
 4. Re-run `scripts/create-all.sh` / `.ps1`.
-5. Sync ChipSutra with its sync script or GitHub Action.
+5. ChipSutra's weekly drift check fails if this repo falls behind.
 
 Accuracy roadmap: [docs/ACCURACY_AND_KNOWLEDGE.md](./docs/ACCURACY_AND_KNOWLEDGE.md).
 

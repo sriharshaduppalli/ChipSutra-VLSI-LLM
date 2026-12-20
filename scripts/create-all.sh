@@ -1,26 +1,24 @@
 #!/usr/bin/env bash
+# Build ChipSutra-VLSI Ollama tags locally (no API keys).
+#   ./scripts/create-all.sh            # every modelfiles/Modelfile.<tag>
+#   ./scripts/create-all.sh 3b 7b      # just these tags
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$ROOT"
-VERSION="$(tr -d '[:space:]' < VERSION)"
-echo "[chipsutra-vlsi] building VERSION=${VERSION}"
+. "$(dirname "$0")/common.sh"
 
-create_one() {
-  local tag="$1"
-  local base="$2"
-  local file="$3"
+if [ "$#" -gt 0 ]; then
+  TAGS=("$@")
+else
+  mapfile -t TAGS < <(cs_tags)
+fi
+for tag in "${TAGS[@]}"; do cs_check_tag "$tag"; done
+
+echo "[chipsutra-vlsi] building VERSION=${CS_VERSION}: ${TAGS[*]}"
+for tag in "${TAGS[@]}"; do
+  base="$(cs_base "$tag")"
   echo "[chipsutra-vlsi] pulling base ${base}..."
-  ollama pull "${base}"
-  grep -q "v${VERSION}" "${file}" || {
-    echo "ERROR: ${file} header does not match VERSION=${VERSION}" >&2
-    exit 1
-  }
-  echo "[chipsutra-vlsi] creating chipsutra-vlsi:${tag}..."
-  ollama create "chipsutra-vlsi:${tag}" -f "${file}"
-}
+  ollama pull "$base"
+  echo "[chipsutra-vlsi] creating $(cs_model "$tag")..."
+  ollama create "$(cs_model "$tag")" -f "$(cs_modelfile "$tag")"
+done
 
-create_one "1.5b" "qwen2.5-coder:1.5b" "modelfiles/Modelfile.1.5b"
-create_one "3b"   "qwen2.5-coder:3b"   "modelfiles/Modelfile.3b"
-create_one "7b"   "qwen2.5-coder:7b"   "modelfiles/Modelfile.7b"
-
-echo "[chipsutra-vlsi] done. Try: ollama run chipsutra-vlsi:3b"
+echo "[chipsutra-vlsi] done. Try: ollama run $(cs_model "$CHIPSUTRA_VLSI_DEFAULT_TAG")"

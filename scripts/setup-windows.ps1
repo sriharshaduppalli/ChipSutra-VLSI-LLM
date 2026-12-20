@@ -1,92 +1,49 @@
-# ChipSutra-VLSI-LLM - ensure Ollama exists, build model tag(s)
+# ChipSutra-VLSI-LLM: ensure Ollama exists, then build model tag(s).
+#   .\setup.ps1                          # default tag from toolchain.env
+#   .\setup.ps1 -Tag 7b                  # any modelfiles\Modelfile.<tag>, or 'all'
+#   .\setup.ps1 -InstallDependencies     # install Ollama with winget first
 param(
     [switch]$InstallDependencies,
-    [ValidateSet('1.5b', '3b', '7b', 'all')]
-    [string]$Tag = '3b'
+    [string]$Tag
 )
 
 $ErrorActionPreference = 'Stop'
-$Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-Set-Location $Root
-
-function Refresh-SessionPath {
-    $machine = [System.Environment]::GetEnvironmentVariable('Path', 'Machine')
-    $user = [System.Environment]::GetEnvironmentVariable('Path', 'User')
-    $env:Path = "$machine;$user"
-    $ollamaDir = Join-Path $env:LOCALAPPDATA 'Programs\Ollama'
-    if (Test-Path $ollamaDir) {
-        $env:Path = "$env:Path;$ollamaDir"
-    }
-}
-
-function Get-OllamaExe {
-    Refresh-SessionPath
-    $cmd = Get-Command ollama -ErrorAction SilentlyContinue
-    if ($cmd) { return $cmd.Source }
-    $local = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'
-    if (Test-Path $local) { return $local }
-    return $null
-}
-
-function Invoke-Ollama {
-    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Args)
-    $exe = Get-OllamaExe
-    if (-not $exe) { throw 'ollama not found on PATH. Open a NEW PowerShell window or log out/in after install.' }
-    & $exe @Args
-    if ($LASTEXITCODE -ne 0) { throw "ollama failed: $Args" }
-}
+. (Join-Path $PSScriptRoot 'common.ps1')
+$Cfg = Get-VlsiConfig
+Set-Location $Cfg.Root
+if (-not $Tag) { $Tag = $Cfg.DefaultTag }
+$tags = if ($Tag -eq 'all') { $Cfg.Tags } else { @($Tag) }
+$specs = @($tags | ForEach-Object { Get-VlsiTag $Cfg $_ })
 
 function Ensure-Ollama {
-    if (Get-OllamaExe) { return $true }
+    if (Get-OllamaExe $Cfg) { return $true }
     if (-not $InstallDependencies) {
         Write-Host 'Ollama not found in this terminal.'
         Write-Host 'Fix: close PowerShell, open a NEW window, then run:'
-        Write-Host "  cd $Root"
+        Write-Host "  cd $($Cfg.Root)"
         Write-Host "  .\setup.ps1 -Tag $Tag"
-        Write-Host 'Or: .\setup.ps1 -InstallDependencies -Tag 3b'
+        Write-Host "Or: .\setup.ps1 -InstallDependencies -Tag $Tag"
         return $false
     }
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-        Write-Host 'Install Ollama from https://ollama.com/download'
+        Write-Host "Install Ollama from $($Cfg.OllamaDownloadUrl)"
         return $false
     }
     Write-Host 'Installing Ollama via winget...'
-    & winget install -e --id Ollama.Ollama --accept-package-agreements --accept-source-agreements
-    Refresh-SessionPath
-    if (Get-OllamaExe) {
+    & winget install -e --id $Cfg.OllamaWingetId --accept-package-agreements --accept-source-agreements
+    if (Get-OllamaExe $Cfg) {
         Write-Host 'Ollama is available in this session.'
         return $true
     }
     Write-Host ''
     Write-Host 'Ollama installed. Start the Ollama app from the Start menu, then open a NEW PowerShell and run:'
-    Write-Host "  cd $Root"
+    Write-Host "  cd $($Cfg.Root)"
     Write-Host "  .\setup.ps1 -Tag $Tag"
     return $false
 }
 
 if (-not (Ensure-Ollama)) { return }
 
-function Build-Tag($t, $base, $file) {
-    Write-Host "pull $base ..."
-    Invoke-Ollama pull $base
-    Write-Host "create chipsutra-vlsi:$t ..."
-    Invoke-Ollama create "chipsutra-vlsi:$t" -f $file
-}
+foreach ($spec in $specs) { New-VlsiModel $Cfg $spec }
 
-$map = @{
-    '1.5b' = @('qwen2.5-coder:1.5b', 'modelfiles\Modelfile.1.5b')
-    '3b'   = @('qwen2.5-coder:3b',   'modelfiles\Modelfile.3b')
-    '7b'   = @('qwen2.5-coder:7b',   'modelfiles\Modelfile.7b')
-}
-
-if ($Tag -eq 'all') {
-    foreach ($k in @('1.5b', '3b', '7b')) {
-        $m = $map[$k]
-        Build-Tag $k $m[0] $m[1]
-    }
-} else {
-    $m = $map[$Tag]
-    Build-Tag $Tag $m[0] $m[1]
-}
-
-Write-Host 'Done. Test: ollama run chipsutra-vlsi:3b "Write one SVA for reset"'
+Write-Host "Done. Test: ollama run $($specs[0].Model) `"Write one SVA for reset`""
