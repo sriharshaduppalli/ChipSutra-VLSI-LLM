@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.10.0] — 2026-12-22
+
+- **Spec→RTL hygiene rule in `Modelfile.3b` (`Rule 8`).** No invented clocks on combinational DUTs,
+  one `always_comb` block per output (no `MULTIDRIVEN`), `(W+1)`-bit math before overflow/saturation
+  checks, and explicit `1'b0`/`1'b1` widths (no `WIDTHTRUNC`).
+- **Separated hierarchical Knowledge Graphs (`knowledge/kg/`).** Synced `kg_block.json`,
+  `kg_ip.json` (20 canonical IP patterns), `kg_subsystem.json`, `kg_soc.json`, `kg_chiplet.json`,
+  `kg_interchiplet.json`, cross-cutting `kg_clock_reset_power.json`, and `kg_cross_level.json`
+  (10 validated cross-level dependency links).
+- **19 Verilator-5.032-linted IP SVA checker modules (`verification/sva/*.sv`).** All 19 standalone
+  `.sv` checkers lint cleanly under `verilator --lint-only --assert -Wall` (zero warnings after
+  adding the event-dominant priority check to `interrupt_sva.sv`).
+- **9 new RAG pattern & SVA template files (`prompts/`).** Exported block, IP, extended IP,
+  review-hardened SVA templates, subsystem, SoC, chiplet, inter-chiplet, and clock/reset/power chunks.
+
 ## [1.9.0] — 2026-12-20
 
 - **Race-free IEEE 1800 clocking in Modelfiles (`1.5b`, `3b`, `7b`, `14b`).** Stimulus in the baked
